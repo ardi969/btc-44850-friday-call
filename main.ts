@@ -56,6 +56,22 @@ for (const beat of ["Friday Dec 18", "4.6% end-2027 dots", "real yields rising"]
   }
 }
 
+// No range, no direction-only hedge: the brief pays for one
+// checkable number, so words that would soften the call into a
+// zone ("around", "near", "between", "could") fail the build.
+for (const hedge of ["around", "near ", "between", "could", "maybe"]) {
+  if (call.toLowerCase().includes(hedge)) {
+    throw new Error(`call hedges with "${hedge.trim()}"; keep it exact`);
+  }
+}
+// The reason must stay dated and concrete: a named FOMC date and
+// a dot figure, not a vibe. Both are already in the beat list
+// above; this pins the pairing so one cannot survive without
+// the other in a later edit.
+if (!call.includes("Dec 10 hike") || !call.includes("Monday's US open")) {
+  throw new Error("call lost its dated catalyst or its liquidity test");
+}
+
 const outDir = process.env.MAKEFUN_OUTPUT_DIR ?? "/output";
 mkdirSync(outDir, { recursive: true });
 writeFileSync(join(outDir, "entry.txt"), call + "\n", "utf8");
